@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Медиа и файлы</title>
+  <style>
+    body { max-width: 640px; margin: 30px auto; padding: 0 15px; font-family: Arial, sans-serif; }
+    video { width: 100%; margin-top: 12px; }
+    label { display: block; margin-bottom: 10px; }
+    select, button { padding: 6px 12px; }
+  </style>
+</head>
+<body>
+  <h2>Плеер</h2>
+  <select id="media"></select>
+  <video controls></video>
+
+  <h2>Файлы</h2>
+  <form method="GET" action="/api/archive">
+    <div id="files"></div>
+    <button>Скачать ZIP</button>
+  </form>
+
+  <script type="module">
+    const media = document.querySelector('#media');
+    const player = document.querySelector('video');
+    const files = document.querySelector('#files');
+
+    for (const { name } of await fetch('/api/media').then(res => res.json())) {
+      media.add(new Option(name, name));
+    }
+
+    function loadMedia() {
+      player.src = '/api/stream/' + encodeURIComponent(media.value);
+    }
+
+    media.onchange = loadMedia;
+    if (media.value) loadMedia();
+
+    for (const { name, size } of await fetch('/api/files').then(res => res.json())) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'files';
+      input.value = name;
+      const kb = size / 1024;
+      const value = kb < 1024 ? kb.toFixed(2) + ' КБ' : (kb / 1024).toFixed(2) + ' МБ';
+      label.append(input, ' ' + name + ' (' + value + ')');
+      files.append(label);
+    }
+  </script>
+</body>
+</html>
