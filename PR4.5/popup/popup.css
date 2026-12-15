@@ -1,0 +1,19 @@
+body {
+  width: 330px;
+  padding: 14px;
+  margin: 0;
+  font: 14px/1.45 Arial, sans-serif;
+  color: #222;
+  overflow-wrap: anywhere;
+}
+
+h2, h3, p { margin: 0 0 10px; }
+h3 { border-top: 1px solid #ccc; padding-top: 12px; margin-top: 14px; }
+label { display: block; margin-top: 8px; }
+button { padding: 4px 8px; cursor: pointer; }
+a { color: #204e88; }
+#stats { white-space: pre-line; margin-top: 8px; }
+#notes { max-height: 210px; overflow: auto; }
+article { margin-bottom: 12px; }
+article button { float: right; }
+article p { margin-top: 6px; white-space: pre-wrap; }
