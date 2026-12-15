@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203752">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <title>DevPulse</title>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>DevPulse</h1>
+    <strong id="network"></strong>
+  </header>
+  <p id="worker">Регистрация Service Worker...</p>
+  <button id="refresh">Обновить данные</button>
+  <button id="install" hidden>Установить приложение</button>
+  <main>
+    <section id="news">
+      <h2>Новости</h2>
+      <small></small>
+      <div></div>
+    </section>
+    <section id="tips">
+      <h2>Советы</h2>
+      <small></small>
+      <ul></ul>
+    </section>
+  </main>
+</body>
+</html>
