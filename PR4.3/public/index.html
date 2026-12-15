@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказы</title>
+  <style>
+    body { max-width: 900px; margin: 30px auto; padding: 0 15px; font-family: Arial, sans-serif; }
+    table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; border: 1px solid #ccc; }
+    th { background: #eef1f4; }
+    select, a { margin-right: 12px; }
+    select { padding: 5px; }
+    a { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h2>Заказы</h2>
+  <label>Статус
+    <select>
+      <option value="">Все</option>
+      <option value="new">Новые</option>
+      <option value="paid">Оплаченные</option>
+      <option value="cancelled">Отменённые</option>
+    </select>
+  </label>
+  <a id="excel">Экспорт в Excel (.xlsx)</a>
+  <table>
+    <thead>
+      <tr><th>Номер</th><th>Дата</th><th>Клиент</th><th>Статус</th><th>Документы</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script type="module">
+    const filter = document.querySelector('select');
+    const table = document.querySelector('tbody');
+    const statuses = { new: 'Новый', paid: 'Оплачен', cancelled: 'Отменён' };
+
+    async function loadOrders() {
+      const query = filter.value ? '?status=' + filter.value : '';
+      document.querySelector('#excel').href = '/api/orders/export/xlsx' + query;
+      const orders = await fetch('/api/orders' + query).then(res => res.json());
+      table.innerHTML = orders.map(order => `
+        <tr>
+          <td>${order.number}</td>
+          <td>${order.date}</td>
+          <td>${order.customer.name}</td>
+          <td>${statuses[order.status]}</td>
+          <td>
+            <a href="/api/orders/${order.id}/pdf" target="_blank">Открыть PDF</a>
+            <a href="/api/orders/${order.id}/pdf?download=1">Скачать PDF</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    filter.onchange = loadOrders;
+    loadOrders();
+  </script>
+</body>
+</html>
