@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Галерея</title>
+  <style>
+    body { max-width: 860px; margin: 30px auto; padding: 0 16px; font-family: Arial, sans-serif; }
+    form { display: grid; gap: 14px; justify-items: start; }
+    button, input[type="text"] { padding: 6px 12px; }
+    button { cursor: pointer; }
+    input[type="range"] { vertical-align: middle; }
+    #error { color: #b00; }
+    #gallery { display: grid; grid-template-columns: repeat(auto-fit, 260px); gap: 24px; }
+    img { width: 100%; }
+    a { margin-right: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Загрузка изображения</h2>
+  <form>
+    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required>
+    <label>Водяной знак <input type="text" name="watermark" maxlength="30"></label>
+    <label>Качество WebP <input type="range" name="quality" min="30" max="95" value="80"> <output>80</output></label>
+    <button>Загрузить</button>
+  </form>
+  <p id="error"></p>
+  <h2>Галерея</h2>
+  <div id="gallery"></div>
+
+  <script type="module">
+    const form = document.querySelector('form');
+    const gallery = document.querySelector('#gallery');
+    const error = document.querySelector('#error');
+
+    form.quality.oninput = () => {
+      form.querySelector('output').value = form.quality.value;
+    };
+
+    function size(bytes) {
+      return (bytes / 1024).toFixed(1) + ' КБ';
+    }
+
+    async function loadImages() {
+      const images = await fetch('/api/images').then(res => res.json());
+      gallery.replaceChildren();
+
+      for (const image of images) {
+        const item = document.createElement('div');
+        item.innerHTML = `
+          <img src="${image.thumbUrl}" alt="Превью">
+          <p>${image.format.toUpperCase()} · ${image.width} × ${image.height}</p>
+          <p>${size(image.originalSize)} → ${size(image.fullSize)}</p>
+          <p>Экономия ${image.compression}%</p>
+          <a href="${image.fullUrl}" target="_blank">Открыть</a>
+          <button>Удалить</button>
+        `;
+        item.querySelector('button').onclick = () => {
+          request('/api/images/' + image.id, { method: 'DELETE' });
+        };
+        gallery.append(item);
+      }
+    }
+
+    async function request(url, options) {
+      error.textContent = '';
+      const res = await fetch(url, options);
+      if (!res.ok) {
+        error.textContent = (await res.json()).error;
+        return;
+      }
+      await loadImages();
+    }
+
+    form.onsubmit = event => {
+      event.preventDefault();
+      request('/api/images', { method: 'POST', body: new FormData(form) });
+    };
+
+    loadImages();
+  </script>
+</body>
+</html>
